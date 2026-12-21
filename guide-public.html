@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>윤슬랭가이드 · 맛집 & 명소</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #faf7f4; min-height: 100vh; }
+
+  /* ── 로그인 ── */
+  #login-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+  .back-link { color: #aaa; font-size: 0.85em; text-decoration: none; margin-bottom: 20px; }
+  .back-link:hover { color: #555; }
+  .login-card { background: #fff; border-radius: 24px; padding: 48px 40px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); max-width: 360px; width: 100%; text-align: center; }
+  .login-card .icon { font-size: 3em; margin-bottom: 12px; }
+  .login-card h1 { color: #c0552a; font-size: 1.4em; margin-bottom: 6px; }
+  .login-card p { color: #aaa; font-size: 0.88em; margin-bottom: 28px; }
+  .pw-input { width: 100%; padding: 13px 16px; border: 2px solid #eee; border-radius: 12px; font-size: 1em; text-align: center; letter-spacing: 4px; outline: none; transition: border-color 0.2s; }
+  .pw-input:focus { border-color: #c0552a; }
+  .pw-input.shake { animation: shake 0.4s; border-color: #dc3545; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+  .login-btn { width: 100%; margin-top: 14px; padding: 13px; background: #c0552a; color: #fff; border: none; border-radius: 12px; font-size: 1em; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .login-btn:hover { background: #9e3f1c; }
+  .err-msg { color: #dc3545; font-size: 0.85em; margin-top: 10px; min-height: 18px; }
+
+  /* ── 메인 ── */
+  #main-screen { display: none; max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .top-bar h1 { font-size: 1.4em; color: #c0552a; font-weight: 800; }
+  .top-bar-right { display: flex; gap: 10px; align-items: center; }
+  .logout-btn { background: none; border: 1px solid #ddd; color: #aaa; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.8em; }
+  .logout-btn:hover { color: #c0552a; border-color: #c0552a; }
+
+  /* 검색·필터 바 */
+  .filter-bar { background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .search-row { display: flex; gap: 10px; }
+  .search-input { flex: 1; padding: 10px 16px; border: 1.5px solid #eee; border-radius: 10px; font-size: 0.95em; outline: none; transition: border-color 0.2s; }
+  .search-input:focus { border-color: #c0552a; }
+  .region-selects { display: flex; gap: 10px; flex-wrap: wrap; }
+  .region-sel { padding: 9px 14px; border: 1.5px solid #eee; border-radius: 10px; font-size: 0.88em; outline: none; background: #fafafa; cursor: pointer; color: #444; transition: border-color 0.2s; }
+  .region-sel:focus { border-color: #c0552a; }
+  .type-toggle { display: flex; gap: 8px; }
+  .type-btn { padding: 7px 18px; border: 1.5px solid #ddd; border-radius: 20px; background: #fff; font-size: 0.85em; font-weight: 600; cursor: pointer; color: #888; transition: all 0.15s; }
+  .type-btn.active { color: #fff; border-color: transparent; }
+  .type-btn.all.active  { background: #444; }
+  .type-btn.food.active { background: #e07b39; }
+  .type-btn.spot.active { background: #3a7bd5; }
+  .result-info { font-size: 0.82em; color: #aaa; }
+
+  /* ── 장소 카드 ── */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .place-card { background: #fff; border-radius: 16px; padding: 20px 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); display: flex; flex-direction: column; gap: 9px; transition: transform 0.15s, box-shadow 0.15s; }
+  .place-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+  .card-head { display: flex; align-items: flex-start; gap: 10px; }
+  .card-type-icon { font-size: 1.6em; line-height: 1; flex-shrink: 0; margin-top: 2px; }
+  .card-name { font-size: 1.04em; font-weight: 800; color: #1a1a1a; }
+  .card-region { font-size: 0.78em; color: #aaa; margin-top: 2px; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { font-size: 0.71em; padding: 3px 9px; border-radius: 10px; font-weight: 600; }
+  .tag-food { background: #fef0e7; color: #c0552a; }
+  .tag-spot { background: #e7f0fe; color: #2a5fa8; }
+  .tag-general { background: #f0f0f0; color: #666; }
+  .card-desc { font-size: 0.84em; color: #555; line-height: 1.55; }
+  .card-addr { font-size: 0.77em; color: #bbb; }
+  .card-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .card-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: #eee; }
+  .card-photos img:only-child { grid-column: 1 / -1; }
+
+  /* ── 맛집 전용 정보 ── */
+  .food-info { display: flex; flex-direction: column; gap: 5px; background: #fffbf8; border: 1px solid #f5e6d8; border-radius: 10px; padding: 10px 12px; }
+  .food-info-row { display: flex; gap: 6px; align-items: flex-start; font-size: 0.82em; }
+  .food-info-label { color: #c0552a; font-weight: 700; white-space: nowrap; min-width: 62px; flex-shrink: 0; }
+  .food-info-value { color: #444; line-height: 1.5; }
+
+  .card-base-rating { display: flex; align-items: center; gap: 4px; }
+  .star-disp { color: #f5a623; font-size: 0.9em; letter-spacing: 1px; }
+  .rating-num { font-size: 0.8em; color: #aaa; }
+
+  /* ── 내 후기 영역 ── */
+  .review-divider { border: none; border-top: 1.5px dashed #f0e8e0; margin: 2px 0; }
+
+  /* 후기 없을 때 버튼 */
+  .review-add-btn {
+    width: 100%;
+    padding: 8px;
+    border: 1.5px dashed #e8d5c4;
+    border-radius: 10px;
+    background: #fffaf7;
+    color: #c0552a;
+    font-size: 0.82em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    text-align: center;
+  }
+  .review-add-btn:hover { background: #fef0e7; border-color: #c0552a; }
+
+  /* 후기 입력 폼 */
+  .review-form { background: #fffaf7; border: 1.5px solid #f0e0d0; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .review-form-title { font-size: 0.8em; font-weight: 700; color: #c0552a; }
+
+  /* 별점 인터랙티브 */
+  .star-picker { display: flex; gap: 4px; align-items: center; }
+  .star-picker span { font-size: 1.6em; cursor: pointer; color: #ddd; transition: color 0.1s; line-height: 1; }
+  .star-picker span.on { color: #f5a623; }
+  .star-picker span:hover { color: #f5a623; }
+  .star-val-label { font-size: 0.8em; color: #aaa; margin-left: 4px; }
+
+  .review-comment-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1.5px solid #eee;
+    border-radius: 9px;
+    font-size: 0.85em;
+    outline: none;
+    resize: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+    min-height: 56px;
+  }
+  .review-comment-input:focus { border-color: #c0552a; }
+
+  .review-photo-field { display: flex; flex-direction: column; gap: 7px; }
+  .review-photo-label { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 11px; border: 1.5px dashed #dfbda9; border-radius: 9px; background: #fff; color: #a44a24; font-size: 0.82em; font-weight: 700; cursor: pointer; }
+  .review-photo-label:hover { background: #fef0e7; border-color: #c0552a; }
+  .review-photo-input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+  .review-photo-note { font-size: 0.72em; line-height: 1.45; color: #aaa; }
+  .review-photo-preview, .my-review-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .review-photo-preview:empty, .my-review-photos:empty { display: none; }
+  .review-photo-preview img, .my-review-photos img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 9px; background: #eee; }
+  .review-photo-remove { display: flex; align-items: center; gap: 6px; font-size: 0.76em; color: #888; }
+  .review-photo-status { font-size: 0.74em; color: #c0552a; }
+
+  .review-date-row { display: flex; align-items: center; gap: 8px; }
+  .review-date-row label { font-size: 0.8em; color: #888; white-space: nowrap; }
+  .review-date-input { flex: 1; padding: 7px 10px; border: 1.5px solid #eee; border-radius: 9px; font-size: 0.82em; outline: none; color: #444; }
+  .review-date-input:focus { border-color: #c0552a; }
+
+  .review-btns { display: flex; gap: 8px; }
+  .btn-save { flex: 1; padding: 8px; background: #c0552a; color: #fff; border: none; border-radius: 9px; font-size: 0.85em; font-weight: 700; cursor: pointer; transition: background 0.15s; }
+  .btn-save:hover { background: #9e3f1c; }
+  .btn-cancel { padding: 8px 14px; background: #f0f0f0; color: #888; border: none; border-radius: 9px; font-size: 0.85em; cursor: pointer; }
+  .btn-cancel:hover { background: #e0e0e0; }
+
+  /* 내 후기 표시 */
+  .my-review-box { background: #fffaf7; border: 1.5px solid #f0e0d0; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .my-review-header { display: flex; align-items: center; justify-content: space-between; }
+  .my-review-label { font-size: 0.78em; font-weight: 700; color: #c0552a; }
+  .my-review-actions { display: flex; gap: 8px; }
+  .btn-edit-review, .btn-del-review { background: none; border: none; font-size: 0.75em; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+  .btn-edit-review { color: #888; }
+  .btn-edit-review:hover { background: #eee; }
+  .btn-del-review { color: #dc3545; }
+  .btn-del-review:hover { background: #fde8e8; }
+  .my-review-stars { color: #f5a623; font-size: 1.1em; letter-spacing: 1px; }
+  .my-review-score { font-size: 0.85em; font-weight: 700; color: #c0552a; margin-left: 4px; }
+  .my-review-comment { font-size: 0.84em; color: #555; line-height: 1.5; }
+  .my-review-date { font-size: 0.75em; color: #ccc; }
+
+  /* 지역 헤더 */
+  .region-header { font-size: 0.9em; font-weight: 700; color: #888; margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1.5px solid #eee; }
+  .region-header:first-child { margin-top: 0; }
+
+  /* ── 태그 칩 필터 ── */
+  .tag-filter-shell { display: flex; flex-direction: column; gap: 9px; }
+  .tag-filter-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .tag-filter-row { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 2px 2px 5px; scrollbar-width: thin; }
+  .tag-filter-row::-webkit-scrollbar { height: 4px; }
+  .tag-filter-row::-webkit-scrollbar-thumb { background: #dfc8ba; border-radius: 10px; }
+  .tag-chip { padding: 5px 13px; border: 1.5px solid #e8ddd5; border-radius: 20px; background: #fff; font-size: 0.78em; font-weight: 600; color: #888; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .tag-chip:hover { border-color: #c0552a; color: #c0552a; }
+  .tag-chip.active { background: #c0552a; border-color: #c0552a; color: #fff; }
+  .tag-filter-label { font-size: 0.75em; color: #ccc; white-space: nowrap; }
+  .tag-more-btn, .tag-clear-btn { border: 1.5px solid #e8ddd5; background: #fffaf7; color: #9a6249; border-radius: 18px; padding: 6px 11px; font-size: 0.76em; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .tag-more-btn:hover, .tag-clear-btn:hover { border-color: #c0552a; color: #c0552a; }
+  .tag-all-panel { display: none; padding: 11px; border-radius: 12px; background: #fffaf7; border: 1px solid #f1e2d8; }
+  .tag-all-panel.open { display: block; }
+  .tag-all-tools { display: flex; gap: 8px; margin-bottom: 9px; }
+  .tag-search { flex: 1; min-width: 0; border: 1.5px solid #eadbd1; border-radius: 10px; padding: 8px 10px; font-size: 0.8em; outline: none; }
+  .tag-search:focus { border-color: #c0552a; }
+  .tag-all-grid { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow-y: auto; }
+  .selected-filter { display: none; align-items: center; justify-content: space-between; gap: 8px; background: #fef0e7; border-radius: 10px; padding: 7px 10px; color: #a34f2d; font-size: 0.8em; font-weight: 700; }
+  .selected-filter.show { display: flex; }
+
+  /* ── 정렬 / 방문완료 ── */
+  .sort-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sort-sel { padding: 7px 12px; border: 1.5px solid #eee; border-radius: 10px; font-size: 0.82em; color: #555; background: #fafafa; outline: none; cursor: pointer; }
+  .sort-sel:focus { border-color: #c0552a; }
+  .visited-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.82em; color: #888; user-select: none; }
+  .visited-toggle input[type=checkbox] { accent-color: #c0552a; width: 15px; height: 15px; cursor: pointer; }
+  .visited-toggle.on { color: #c0552a; font-weight: 700; }
+
+  /* 빈 상태 */
+  .empty-state { text-align: center; padding: 60px 24px; color: #bbb; }
+  .empty-state .e-icon { font-size: 3em; margin-bottom: 14px; }
+  .empty-state p { font-size: 0.92em; }
+
+  /* 링크/방문 */
+  .card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-link { font-size: 0.78em; color: #3a7bd5; text-decoration: none; }
+  .card-link:hover { text-decoration: underline; }
+  .card-share { border: 1px solid #d9e5f5; background: #f5f9ff; color: #3a7bd5; border-radius: 14px; padding: 4px 8px; font-size: 0.75em; cursor: pointer; }
+  .card-share:hover { background: #eaf3ff; }
+  .card-visited { font-size: 0.75em; color: #ccc; }
+
+  @media (max-width: 480px) {
+    .region-selects { flex-direction: column; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .tag-filter-head { align-items: flex-start; }
+    .tag-filter-label { padding-top: 7px; }
+    .tag-more-btn { flex: 0 0 auto; }
+  }
+</style>
+</head>
+<body>
+<!-- 공개 후보본: 인증 화면 제거 -->
+
+<div id="main-screen" style="display:block"><div style="max-width:1100px;margin:14px auto;padding:12px 16px;border-radius:12px;background:#fff3cd;color:#5b4a13;font-size:.9rem">공개 후보본 · 전화번호와 인증정보를 제거했습니다. 후기와 사진은 이 브라우저에만 저장됩니다.</div>
+  <div class="top-bar">
+    <h1>🗺️ 윤슬랭가이드</h1>
+    <div class="top-bar-right">
+      <a class="back-link" href="index.html" style="margin:0;">← 메인</a>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="search-row">
+      <input type="text" class="search-input" id="q" placeholder="🔍  장소명, 지역, 키워드 검색…" oninput="render()">
+    </div>
+    <div class="region-selects">
+      <select class="region-sel" id="sel-province" onchange="onProvinceChange()">
+        <option value="">전체 도/시</option>
+      </select>
+      <select class="region-sel" id="sel-city" onchange="render()">
+        <option value="">전체 시/군/구</option>
+      </select>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+      <div class="type-toggle">
+        <button class="type-btn all active" onclick="setType('all',this)">전체</button>
+        <button class="type-btn food" onclick="setType('food',this)">🍽️ 맛집</button>
+        <button class="type-btn spot" onclick="setType('spot',this)">📸 멋집</button>
+      </div>
+    </div>
+    <!-- 태그 칩 필터 -->
+    <div class="tag-filter-shell">
+      <div class="tag-filter-head">
+        <span class="tag-filter-label">빠른 태그</span>
+        <div class="tag-filter-row" id="quick-tag-chips"></div>
+        <button type="button" class="tag-more-btn" id="tag-more-btn" onclick="toggleAllTags()">더보기 ▾</button>
+      </div>
+      <div class="selected-filter" id="selected-filter">
+        <span id="selected-filter-text"></span>
+        <button type="button" class="tag-clear-btn" onclick="clearTags()">× 필터 해제</button>
+      </div>
+      <div class="tag-all-panel" id="tag-all-panel">
+        <div class="tag-all-tools">
+          <input class="tag-search" id="tag-search" type="search" placeholder="태그 검색" oninput="filterAllTags()">
+        </div>
+        <div class="tag-all-grid" id="all-tag-chips"></div>
+      </div>
+    </div>
+    <!-- 정렬 + 방문완료 + 결과수 -->
+    <div class="sort-row">
+      <select class="sort-sel" id="sort-sel" onchange="render()">
+        <option value="default">기본순</option>
+        <option value="rating-desc">별점 높은순</option>
+        <option value="rating-asc">별점 낮은순</option>
+        <option value="name-asc">이름 가나다순</option>
+      </select>
+      <label class="visited-toggle" id="visited-lbl">
+        <input type="checkbox" id="only-visited" onchange="render()"> 방문완료만
+      </label>
+      <div class="result-info" id="result-info" style="margin-left:auto;"></div>
+    </div>
+  </div>
+
+  <div id="cards-area"></div>
+</div>
+
+<div style="text-align:center;color:#ddd;font-size:0.75em;padding:16px 0 8px;margin-top:24px;">
+  - boasis_lab.(yyj assistant)
+</div>
+
+<script>
+// ── 장소 데이터 ────────────────────────────────────────
+// type: 'food'=맛집 | 'spot'=멋집/명소
+// province: 도/광역시/특별시    city: 시/군/구
+// district: 동/읍/면 (선택)    rating: 기본 별점 (선택, 0~5)
+// tags: 키워드 배열             url: 링크 (선택)
+// visited: 'YYYY-MM-DD' (선택)
+// [맛집 전용] contact: 연락처  signature: 시그니쳐메뉴  tip: 이용/예약팁  holiday: 정기휴무일
+// blogUrl: 관련 블로그 포스팅 URL (선택)
+const PLACES = [
+  {
+    id: 1,
+    type: 'food',
+    name: '정든집 김여사',
+    province: '전북특별자치도',
+    city: '전주시',
+    district: '',
+    address: '',
+    tags: ['한식', '가정식'],
+    rating: 0,
+    desc: '',
+    contact: '',
+    signature: '',
+    tip: '',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 2,
+    type: 'food',
+    name: '동락',
+    province: '전북특별자치도',
+    city: '전주시',
+    district: '',
+    address: '',
+    tags: ['일식', '초밥', '회', '전주맛집', '동락일식'],
+    rating: 0,
+    desc: '전주 일식 맛집. 초밥과 회 메뉴로 기억해둘 곳.',
+    contact: '',
+    signature: '초밥, 회',
+    tip: '정확한 영업시간과 휴무는 방문 전 확인 권장.',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 3,
+    type: 'spot',
+    name: '용문사',
+    province: '경상북도',
+    city: '예천군',
+    district: '',
+    address: '',
+    tags: ['사찰', '명소', '산책', '문화재'],
+    rating: 0,
+    desc: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 4,
+    type: 'food',
+    name: '인월 소나무금줄',
+    province: '전라북도',
+    city: '남원시',
+    district: '인월면',
+    address: '',
+    tags: ['한식', '지리산', '향토음식'],
+    rating: 0,
+    desc: '',
+    contact: '',
+    signature: '',
+    tip: '',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 5,
+    type: 'spot',
+    name: '투아모투군도',
+    province: '프랑스령 폴리네시아',
+    city: '태평양',
+    district: '',
+    address: '타히티(파페에테) 동쪽 300~1,800km 태평양 환초 군도',
+    tags: ['산호초', '환초', '드리프트다이빙', '프랑스령폴리네시아', '라군', '흑진주', '상어다이빙', 'UNESCO'],
+    rating: 0,
+    desc: '세계 최대 규모 환초(atoll) 군도. 78개 환초로 이루어진 원시 라군과 에메랄드빛 바다가 압도적이다. 패스(수로)를 이용한 드리프트 다이빙으로 상어·가오리·고래상어를 근거리에서 만날 수 있다. 랑기로아·파카라바(UNESCO 생물권보전지역)·티케하우·마니히가 대표 방문지. 최적 시기: 5~10월(건기).',
+    tip: '한국에서 인천→LA 또는 도쿄 경유→타히티 파페에테(PPT) 도착 후 에어 타히티 국내선 이용. 총 약 20~24시간 소요.',
+    visited: '',
+    url: 'https://www.tahiti-tourisme.com',
+  },
+  {
+    id: 6,
+    type: 'spot',
+    name: '인제 자작나무숲',
+    province: '강원특별자치도',
+    city: '인제군',
+    district: '인제읍 원대리',
+    address: '강원도 인제군 인제읍 원대리 763-4',
+    tags: ['자작나무숲', '트레킹', '설경', '힐링', '포토스팟', '국유림'],
+    rating: 0,
+    desc: '국유림에 조성된 국내 최대 자작나무 군락지로 \'속삭이는 자작나무숲\'이라는 별칭을 가짐. 하얀 수피가 만들어내는 설경과 여름 초록 풍경 모두 인기. 1코스(약 6km)가 초보자에게 적합.',
+    tip: '탐방 전 안내소(연락처 비공개) 전화 필수. 겨울 결빙 시 일부 코스 통제되므로 아이젠 지참.',
+    visited: '',
+    url: 'https://forest.go.kr',
+  },
+  {
+    id: 7,
+    type: 'spot',
+    name: '중부내륙 기차여행',
+    province: '충청북도',
+    city: '충주·제천·단양 일대',
+    district: '',
+    address: '',
+    tags: ['기차여행', '백두대간', 'KTX중부내륙선', '단양', '충주', '당일치기'],
+    rating: 0,
+    desc: 'KTX 중부내륙선(수서~충주~제천)으로 연결되는 기차 여행 코스. 단양·충주호 등 주변 명소와 연계한 당일 여행으로 인기. 구 O-train 순환열차는 2021년 폐지됨.',
+    tip: '코레일 홈페이지에서 시간표 사전 확인 권장.',
+    visited: '',
+    url: 'https://www.letskorail.com',
+  },
+  {
+    id: 8,
+    type: 'spot',
+    name: '광주 무등산',
+    province: '광주광역시',
+    city: '광주 동구',
+    district: '용연동 일대',
+    address: '광주광역시 동구 무등로 227',
+    tags: ['국립공원', '트레킹', '주상절리', '천연기념물', '광주', '자연유산'],
+    rating: 0,
+    desc: '2013년 국립공원 지정, 광주의 진산. 정상부 주상절리(서석대·입석대)는 천연기념물로 장엄한 경관을 자랑함. 증심사 코스가 가장 대중적이며 다양한 난이도의 탐방로 운영 중.',
+    tip: '정상(천왕봉 1,187m) 일부 구간은 군사시설 인접으로 개방 제한 있음.',
+    visited: '',
+    url: 'https://mudeung.knps.or.kr',
+  },
+  {
+    id: 9,
+    type: 'spot',
+    name: '보엠스파앤리조트',
+    province: '충청남도',
+    city: '아산시',
+    district: '음봉면',
+    address: '충청남도 아산시 음봉면 월랑로 280',
+    tags: ['온천스파', '리조트', '가족여행', '아산', '워터파크', '숙박'],
+    rating: 0,
+    desc: '아산 온천수를 활용한 스파·워터파크와 숙박 시설을 갖춘 복합 리조트. 실내·외 온천 풀과 다양한 편의시설을 보유해 가족 단위 방문객에게 인기.',
+    tip: '주말·성수기 사전 예약 필수. 아산 온양온천역에서 차량으로 10분 내외.',
+    visited: '',
+    url: 'https://www.bohemresort.com',
+  },
+  {
+    id: 10,
+    type: 'food',
+    name: '왜망실',
+    province: '강원특별자치도',
+    city: '인제군',
+    district: '북면',
+    address: '강원도 인제군 북면 일대 (백담사 인근)',
+    tags: ['한식', '산채비빔밥', '인제맛집', '백담사근처', '로컬맛집'],
+    rating: 0,
+    desc: '인제 내설악 백담사 방면에 위치한 향토 음식점. 강원도 산채나물을 듬뿍 올린 비빔밥과 더덕구이가 대표 메뉴로 등산객·여행객에게 꾸준히 사랑받음.',
+    contact: '',
+    signature: '산채비빔밥, 더덕구이',
+    tip: '성수기 대기 발생 가능. 현금 결제 가능 여부 사전 확인 권장.',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 11,
+    type: 'spot',
+    name: '아중호수',
+    province: '전북특별자치도',
+    city: '전주시',
+    district: '덕진구 아중리',
+    address: '전라북도 전주시 덕진구 아중로 일대',
+    tags: ['호수공원', '산책', '전주', '데이트', '피크닉', '야경', '벚꽃'],
+    rating: 0,
+    desc: '전주 시내 아중저수지를 중심으로 조성된 호수공원. 산책로와 데크길이 잘 정비되어 있으며 봄 벚꽃과 야경 명소로 유명. 시민들의 일상 힐링 공간.',
+    tip: '봄철 벚꽃 만개(4월 초)에 특히 아름다움. 주차 협소, 대중교통 이용 권장.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 12,
+    type: 'spot',
+    name: '비비정',
+    province: '전북특별자치도',
+    city: '완주군',
+    district: '삼례읍',
+    address: '전라북도 완주군 삼례읍 비비정길 일대',
+    tags: ['정자', '만경강', '노을명소', '전통', '전주근교', '일몰'],
+    rating: 0,
+    desc: '만경강변에 세워진 조선시대 정자. 강과 논밭이 어우러진 넓은 들판 풍경이 일품이며 일몰 노을 명소로 알려짐. 인근 비비정마을 예술열차 카페와 코스로 묶기 좋음.',
+    tip: '저녁 일몰 시간대 방문 추천.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 13,
+    type: 'food',
+    name: '스시명장',
+    province: '전북특별자치도',
+    city: '전주시',
+    district: '완산구',
+    address: '전라북도 전주시 완산구 마전3길 12',
+    tags: ['일식', '초밥', '오마카세', '전주신시가지'],
+    rating: 0,
+    desc: '전주 신시가지 오마카세 초밥집. 네타가 두껍게 올라가는 것으로 유명. 카운터석(닷지석)에서 명장이 2점씩 바로 만들어 올려줌. 이 가격대 오마카세 퀄리티로 전주 명물급.',
+    contact: '연락처 비공개',
+    signature: '광어초밥, 날치알초밥, 장어초밥',
+    tip: '날치알초밥은 간장에 찍으면 사장님한테 혼남 주의. 와사비 다량 — 조절 요청 가능. 영업시간 11:30~20:00.',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 14,
+    type: 'food',
+    name: '모래내우족탕',
+    province: '전북특별자치도',
+    city: '전주시',
+    district: '덕진구',
+    address: '',
+    tags: ['우족탕', '국밥', '한식', '전주'],
+    rating: 0,
+    desc: '전주 우족탕 명물. 국물이 진하고 우족이 푸짐하게 들어가는 것으로 유명. 부드러운 우족과 진한 육수의 조화가 일품.',
+    contact: '',
+    signature: '우족탕, 소머리국밥',
+    tip: '점심 시간대 대기가 길 수 있음. 밑반찬도 푸짐함.',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 15,
+    type: 'food',
+    name: '속초홍어횟집',
+    province: '전북특별자치도',
+    city: '전주시',
+    district: '',
+    address: '',
+    tags: ['홍어', '회', '횟집', '전주맛집', '한식'],
+    rating: 0,
+    desc: '전주 홍어·회 맛집으로 기억해둘 곳.',
+    contact: '',
+    signature: '홍어, 회',
+    tip: '정확한 영업시간과 휴무는 방문 전 확인 권장.',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 16,
+    type: 'food',
+    name: '반야돌솥밥',
+    province: '',
+    city: '',
+    district: '',
+    address: '',
+    tags: ['돌솥밥', '한식', '맛집'],
+    rating: 0,
+    desc: '돌솥밥 맛집으로 기억해둘 곳.',
+    contact: '',
+    signature: '돌솥밥',
+    tip: '정확한 위치, 영업시간, 휴무는 방문 전 확인 권장.',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 17,
+    type: 'food',
+    name: '하동전주이모네',
+    province: '경상남도',
+    city: '하동군',
+    district: '',
+    address: '',
+    tags: ['하동맛집', '한식', '전주이모네', '맛집'],
+    rating: 0,
+    desc: '하동에서 기억해둘 전주이모네 맛집.',
+    contact: '',
+    signature: '',
+    tip: '정확한 영업시간과 휴무는 방문 전 확인 권장.',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 18,
+    type: 'food',
+    name: '덕양 곱창전골',
+    province: '전라남도',
+    city: '여수시',
+    district: '덕양',
+    address: '',
+    tags: ['곱창전골', '여수맛집', '덕양', '한식'],
+    rating: 0,
+    desc: '여수 덕양 곱창전골 맛집으로 기억해둘 곳.',
+    contact: '',
+    signature: '곱창전골',
+    tip: '정확한 영업시간과 휴무는 방문 전 확인 권장.',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 19,
+    type: 'food',
+    name: '나로도 횟집',
+    province: '전라남도',
+    city: '고흥군',
+    district: '나로도',
+    address: '',
+    tags: ['횟집', '회', '나로도', '고흥맛집', '해산물'],
+    rating: 0,
+    desc: '나로도에서 기억해둘 횟집.',
+    contact: '',
+    signature: '회, 해산물',
+    tip: '정확한 영업시간과 휴무는 방문 전 확인 권장.',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 20,
+    type: 'food',
+    name: '고창전통수산 싱싱수산',
+    province: '전북특별자치도',
+    city: '고창군',
+    district: '',
+    address: '',
+    tags: ['수산', '횟집', '해산물', '고창맛집', '싱싱수산'],
+    rating: 0,
+    desc: '고창 전통수산·싱싱수산으로 기억해둘 해산물 맛집.',
+    contact: '',
+    signature: '회, 해산물',
+    tip: '정확한 영업시간과 휴무는 방문 전 확인 권장.',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 21,
+    type: 'spot',
+    name: '태안 민어도',
+    province: '충청남도',
+    city: '태안군',
+    district: '',
+    address: '',
+    tags: ['섬', '태안', '바다', '여행', '멋집'],
+    rating: 0,
+    desc: '태안에서 기억해둘 바다·섬 여행지.',
+    tip: '방문 전 접근 방법과 물때, 기상 상황 확인 권장.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 22,
+    type: 'spot',
+    name: '진도자연휴양림',
+    province: '전라남도',
+    city: '진도군',
+    district: '',
+    address: '',
+    tags: ['자연휴양림', '진도', '숲', '숙박', '힐링', '멋집'],
+    rating: 0,
+    desc: '진도에서 숲과 휴식을 함께 즐길 수 있는 자연휴양림.',
+    tip: '숙박·시설 이용은 사전 예약과 운영일 확인 권장.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 23,
+    type: 'spot',
+    name: '안동용계리 임하댐',
+    province: '경상북도',
+    city: '안동시',
+    district: '용계리',
+    address: '',
+    tags: ['임하댐', '안동', '용계리', '댐', '풍경', '멋집'],
+    rating: 0,
+    desc: '안동 용계리와 임하댐 일대 풍경 명소로 기억해둘 곳.',
+    tip: '드라이브나 주변 관광과 함께 묶어 방문하기 좋음.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 24,
+    type: 'food',
+    name: '전주막국수숯불생고기',
+    province: '전북특별자치도',
+    city: '전주시',
+    district: '',
+    address: '',
+    tags: ['막국수', '숯불생고기', '고기', '전주맛집', '한식'],
+    rating: 0,
+    desc: '전주 막국수·숯불생고기 맛집으로 기억해둘 곳.',
+    contact: '',
+    signature: '막국수, 숯불생고기',
+    tip: '정확한 위치, 영업시간, 휴무는 방문 전 확인 권장.',
+    holiday: '',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 25,
+    type: 'spot',
+    name: '담양 관방제림',
+    province: '전라남도',
+    city: '담양군',
+    district: '담양읍',
+    address: '전라남도 담양군 담양읍 객사리·남산리 일원',
+    tags: ['숲해설', '가보고 싶은 곳', '도시숲', '마을숲', '관방제림', '천연기념물'],
+    rating: 0,
+    desc: '담양천 제방에 조성된 천연기념물 숲. 홍수 방지 기능과 오래된 활엽수, 선조들의 치수 지혜를 함께 해설할 수 있는 선형 도시숲.',
+    tip: '관찰 포인트: 제방림의 방재 기능·노거수·담양천 수변 생태. 죽녹원과 연계 답사하기.',
+    visited: '',
+    url: 'https://www.heritage.go.kr/heri/cul/culSelectDetail.do?pageNo=1_1_2_0&ccbaCpno=1363603660000',
+  },
+  {
+    id: 26,
+    type: 'spot',
+    name: '포항 덕동마을숲',
+    province: '경상북도',
+    city: '포항시',
+    district: '기북면 오덕리',
+    address: '경상북도 포항시 북구 기북면 오덕리 덕동문화마을 일원',
+    tags: ['숲해설', '가보고 싶은 곳', '도시숲', '마을숲', '전통마을', '수구막이숲'],
+    rating: 0,
+    desc: '정계숲·섬솔밭·송계숲과 전통마을이 어우러진 마을숲. 마을 입구를 보호하는 수구막이 기능과 경관·휴식 기능이 특징.',
+    tip: '관찰 포인트: 수구막이숲의 배치·전통 고택·용계정·마을 공동체 문화.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 27,
+    type: 'spot',
+    name: '강릉 초당마을숲',
+    province: '강원특별자치도',
+    city: '강릉시',
+    district: '초당동',
+    address: '강원특별자치도 강릉시 초당동 일원',
+    tags: ['숲해설', '가보고 싶은 곳', '도시숲', '마을숲', '해안숲', '전통문화'],
+    rating: 0,
+    desc: '해안 가까운 초당마을에 형성된 소나무 중심의 마을숲. 바닷바람을 줄이는 방풍 기능과 생활권 녹지·경관 기능을 살펴볼 수 있는 곳.',
+    tip: '관찰 포인트: 해안 소나무의 생육환경·방풍 기능·초당마을 생활문화. 경포호와 연계하기.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 28,
+    type: 'spot',
+    name: '광양 돈탁마을숲',
+    province: '전라남도',
+    city: '광양시',
+    district: '진월면',
+    address: '전라남도 광양시 진월면 돈탁마을 일원',
+    tags: ['숲해설', '가보고 싶은 곳', '도시숲', '마을숲', '비보숲', '향토문화유산'],
+    rating: 0,
+    desc: '마을의 허한 지형을 보완하려 조성한 비보숲이자 광양 향토문화유산. 바람을 막고 마을 경관과 공동체 휴식 공간을 이루는 숲.',
+    tip: '관찰 포인트: 비보풍수·마을 경계·노거수·수변공원과의 연결. 방문 전 마을 접근 여건 확인하기.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 29,
+    type: 'spot',
+    name: '진도 죽림마을숲',
+    province: '전라남도',
+    city: '진도군',
+    district: '임회면 죽림리',
+    address: '전라남도 진도군 임회면 죽림리 일원',
+    tags: ['숲해설', '가보고 싶은 곳', '도시숲', '마을숲', '섬', '방풍림'],
+    rating: 0,
+    desc: '바다와 맞닿은 어촌마을의 생활숲. 해풍을 줄이는 방풍 기능과 해안 경관, 어촌 생활문화의 관계를 살펴볼 수 있는 곳.',
+    tip: '관찰 포인트: 해풍 대응·해안 식생·어촌 생활문화. 정확한 숲 위치와 탐방 가능 여부는 방문 전 확인하기.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 30,
+    type: 'spot',
+    name: '신안 대리마을숲',
+    province: '전라남도',
+    city: '신안군',
+    district: '안좌면 대리',
+    address: '전라남도 신안군 안좌면 대리 일원',
+    tags: ['숲해설', '가보고 싶은 곳', '도시숲', '마을숲', '섬', '우실', '국가산림문화자산'],
+    rating: 0,
+    desc: '마을을 보호하는 우실 형태의 숲으로 알려진 국가산림문화자산. 섬 지역의 강한 바람을 막는 방풍·비보 기능과 공동체 문화가 특징.',
+    tip: '관찰 포인트: 우실의 구조·방풍 기능·마을 경계와 공동체 문화. 안좌도 교통편 확인하기.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 31,
+    type: 'spot',
+    name: '임실 대방방죽숲',
+    province: '전북특별자치도',
+    city: '임실군',
+    district: '',
+    address: '전북특별자치도 임실군 대방마을 방죽 일원',
+    tags: ['숲해설', '가보고 싶은 곳', '도시숲', '마을숲', '방죽숲', '수변'],
+    rating: 0,
+    desc: '마을 방죽과 나무가 함께 형성한 수변형 마을숲. 물 관리·농경지 보호·그늘과 휴식·수변 생물서식처 기능을 살펴볼 수 있는 곳.',
+    tip: '관찰 포인트: 방죽의 물 관리 기능·수변 식생·마을숲의 휴식 기능. 정확한 진입 위치는 방문 전 확인하기.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 32,
+    type: 'food',
+    name: '숙성리 연탄구이',
+    province: '경기도',
+    city: '평택시',
+    district: '오성면 숙성리',
+    address: '경기도 평택시 오성면 숙성3길 29-9',
+    tags: ['연탄구이', '연탄불고기', '돼지고기', '야장', '노포', '평택맛집'],
+    rating: 0,
+    desc: '논밭 사이에 자리한 간판 없는 노포 분위기의 연탄구이집. 야외 테이블에서 즐기는 풍경과 연탄불 초벌의 불향이 특징.',
+    contact: '연락처 비공개',
+    signature: '연탄불고기, 묵은지, 콩탕',
+    tip: '참고 릴 기준 연탄불고기 1인 250g 18,000원. 가격·영업시간과 야외석 운영 여부는 방문 전 확인 권장.',
+    holiday: '매주 월요일 정기휴무(방문 전 재확인)',
+    visited: '',
+    url: 'https://www.instagram.com/reel/DWCAd83ARkl/',
+  },
+  {
+    id: 33,
+    type: 'spot',
+    name: '금오산 약사암 운해',
+    province: '경상북도',
+    city: '구미시',
+    district: '남통동 금오산 정상부',
+    address: '경상북도 구미시 남통동 금오산 현월봉 인근',
+    tags: ['멋집', '자연경관', '운해', '산', '사찰', '일출', '등산', '가보고 싶은 곳'],
+    rating: 0,
+    desc: '금오산 정상부의 기암절벽에 자리한 암자. 기상 조건이 맞는 이른 아침에는 약사암과 산봉우리 아래로 펼쳐지는 운해가 어우러져 장엄한 산악 풍경을 보여준다.',
+    tip: '운해는 비 온 뒤 습도가 높고 일교차가 큰 이른 아침에 나타날 가능성이 높지만 항상 볼 수 있는 것은 아니다. 정상부까지 산행이 필요하므로 일출 전에는 헤드랜턴·방한복·미끄럼 방지 장비를 준비하고, 출발 전 기상·탐방로·케이블카 운행 여부를 확인하기.',
+    visited: '',
+    url: 'https://www.gumi.go.kr/tour/contents.do?mid=연락처 비공개',
+  },
+  {
+    id: 34,
+    type: 'spot',
+    name: '제이드가든',
+    province: '강원특별자치도',
+    city: '춘천시',
+    district: '남산면',
+    address: '강원특별자치도 춘천시 남산면 햇골길 80',
+    tags: ['숲해설', '멋집', '가보고 싶은 곳', '수목원', '정원', '식물관찰', '춘천'],
+    rating: 0,
+    desc: '숲속 산책로를 따라 다양한 주제정원을 만나는 유럽풍 수목원. 식물의 형태와 계절 변화, 정원 설계와 숲 경관의 조화를 관찰하기 좋다.',
+    tip: '관찰 포인트: 주제정원별 식생 차이·계절꽃·수목 배치·숲과 정원의 경계. 운영시간과 예약·입장 조건은 방문 전 공식 홈페이지에서 확인하기.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 35,
+    type: 'spot',
+    name: '아침고요수목원',
+    province: '경기도',
+    city: '가평군',
+    district: '상면',
+    address: '경기도 가평군 상면 수목원로 432',
+    tags: ['숲해설', '멋집', '가보고 싶은 곳', '수목원', '정원', '계절식물', '가평'],
+    rating: 0,
+    desc: '축령산의 자연경관을 배경으로 한국적 정원미와 다양한 식물 주제원을 조성한 수목원. 계절별 꽃과 수목, 정원 경관의 변화를 비교하며 관찰할 수 있다.',
+    tip: '관찰 포인트: 한국정원의 공간 구성·계절별 개화 변화·수목과 초본의 층위. 성수기 혼잡과 야간 행사 여부를 확인하고 여유 있게 관람하기.',
+    visited: '',
+    url: 'https://www.morningcalm.co.kr/',
+  },
+  {
+    id: 36,
+    type: 'spot',
+    name: '화담숲',
+    province: '경기도',
+    city: '광주시',
+    district: '도척면',
+    address: '경기도 광주시 도척면 도척윗로 278-1',
+    tags: ['숲해설', '멋집', '가보고 싶은 곳', '수목원', '생태복원', '단풍', '경기광주'],
+    rating: 0,
+    desc: '산지 지형을 살린 숲길과 여러 주제원을 연결한 생태수목원. 자생식물 보전, 계곡과 숲의 연결, 계절에 따른 산림 경관 변화를 살펴보기 좋다.',
+    tip: '관찰 포인트: 산지형 정원·자생식물·계곡 생태·단풍 변화. 예약제와 입장시간, 모노레일 이용 조건을 공식 홈페이지에서 미리 확인하기.',
+    visited: '',
+    url: 'https://www.hwadamsup.com/',
+  },
+  {
+    id: 37,
+    type: 'spot',
+    name: '백두대간 글로벌 시드볼트',
+    province: '경상북도',
+    city: '봉화군',
+    district: '춘양면',
+    address: '경상북도 봉화군 춘양면 춘양로 1501 국립백두대간수목원',
+    tags: ['숲해설', '멋집', '가보고 싶은 곳', '시드볼트', '종자보전', '생물다양성', '수목원', '봉화'],
+    rating: 0,
+    desc: '산불·기후변화·재난 등에 대비해 야생식물 종자를 장기 보전하는 국가 핵심시설. 종자 보전과 생물다양성, 미래 세대를 위한 산림자원의 의미를 배우기 좋은 곳이다.',
+    tip: '시드볼트 내부는 보안·보존을 위한 제한시설이므로 일반 관람 가능 범위를 사전에 확인해야 한다. 국립백두대간수목원 전시·해설 프로그램과 연계해 방문하기.',
+    visited: '',
+    url: '',
+  },
+  {
+    id: 38,
+    type: 'spot',
+    name: '청송 솔샘온천',
+    province: '경상북도',
+    city: '청송군',
+    district: '주왕산면',
+    address: '경상북도 청송군 주왕산면 주왕산로 494-1',
+    tags: ['멋집', '가보고 싶은 곳', '온천', '사우나', '휴식', '소노벨청송', '주왕산', '청송'],
+    rating: 0,
+    desc: '소노벨 청송에 있는 온천·사우나 시설. 지하 약 1,000m의 온천수를 이용하며, 주왕산 여행과 함께 몸을 쉬어가기 좋은 곳으로 기록했다.',
+    tip: '운영시간·클리닝타임·요금·휴장일은 변동될 수 있으므로 방문 전 소노호텔앤리조트 공식 페이지에서 확인하기.',
+    visited: '',
+    url: 'https://www.sonohotelsresorts.com/belle_cs/facilitiesviewall/detail/ADD00124110',
+  },
+  {
+    id: 39,
+    type: 'food',
+    name: '신당동옛날떡볶이 김제점',
+    province: '전북특별자치도',
+    city: '김제시',
+    district: '요촌동',
+    address: '전북특별자치도 김제시 화동길 5',
+    tags: ['분식', '즉석떡볶이', '볶음밥', '노포', '김제맛집'],
+    rating: 0,
+    desc: '즉석떡볶이에 원하는 사리를 더해 끓여 먹고, 남은 양념에 볶음밥으로 마무리하기 좋은 김제의 오래된 분식집.',
+    contact: '연락처 비공개',
+    signature: '즉석떡볶이, 각종 사리, 볶음밥',
+    tip: '검색 자료 기준 영업시간은 매일 11:00~20:30. 인근 공영주차장 이용을 고려하고, 영업시간과 재료 소진 여부는 방문 전 전화 확인 권장.',
+    holiday: '별도 정기휴무 정보 없음(방문 전 재확인)',
+    visited: '',
+    url: 'https://www.diningcode.com/profile.php?rid=HOsHcWJaFhDw',
+  },
+  {
+    id: 40,
+    type: 'food',
+    name: '대장금칼국수',
+    province: '전북특별자치도',
+    city: '전주시',
+    district: '완산구 삼천동2가',
+    address: '전북특별자치도 전주시 완산구 계룡산길 29',
+    tags: ['한식', '팥칼국수', '새알팥죽', '바지락칼국수', '콩국수', '전주맛집'],
+    rating: 0,
+    desc: '국산 팥과 콩을 사용한 팥칼국수와 새알팥죽으로 알려진 전주 삼천동의 칼국수 전문점. 바지락칼국수와 계절 메뉴인 콩국수도 함께 기억해둘 곳.',
+    contact: '연락처 비공개',
+    signature: '팥칼국수, 새알팥죽, 바지락칼국수, 콩국수(계절 메뉴)',
+    tip: '검색 자료 기준 월~토요일 11:00~15:00 매장 영업, 이후에는 포장만 가능한 경우가 있다. 재료가 일찍 소진될 수 있으므로 방문 전 전화 확인 권장. 매장 앞 전용 주차장 이용 가능.',
+    holiday: '매주 일요일 정기휴무(방문 전 재확인)',
+    visited: '',
+    url: 'https://www.diningcode.com/profile.php?rid=Ni5tlZSnOIGd',
+    blogUrl: 'https://blog.naver.com/PostView.nhn?blogId=tjsghk__wh&logNo=224399796455',
+  },
+  {
+    id: 41,
+    type: 'food',
+    name: '황등국밥집',
+    province: '전북특별자치도',
+    city: '익산시',
+    district: '남중동',
+    address: '전북특별자치도 익산시 인북로 193-1',
+    tags: ['한식', '국밥', '순대국밥', '선지순대국밥', '육회비빔밥', '익산맛집'],
+    rating: 0,
+    desc: '오랜 전통의 익산 국밥집. 선지와 피순대가 들어간 순대국밥, 육회비빔밥과 함께 나오는 선지국으로 알려진 곳.',
+    contact: '연락처 비공개',
+    signature: '선지순대국밥, 모듬순대, 육회비빔밥',
+    tip: '검색 자료 기준 월~토요일 10:00~21:00. 영업시간과 재료 소진 여부는 방문 전 전화 확인 권장.',
+    holiday: '매주 일요일 정기휴무(방문 전 재확인)',
+    visited: '',
+    url: 'https://www.diningcode.com/profile.php?rid=8900MzyeWTTm',
+    blogUrl: 'https://blog.naver.com/jyoonbb/223851328863',
+  },
+  {
+    id: 42,
+    type: 'spot',
+    name: '곡성 동화정원',
+    province: '전라남도',
+    city: '곡성군',
+    district: '곡성읍',
+    address: '전라남도 곡성군 곡성읍 묘천2길 11-6 일대 충의공원 내',
+    tags: ['멋집', '정원', '계절꽃', '산책', '사진명소', '섬진강기차마을', '곡성여행'],
+    rating: 0,
+    desc: '섬진강기차마을 인근 충의공원에 조성된 계절 정원. 계절에 따라 달라지는 꽃밭과 넓은 풍경을 산책하며 사진으로 남기기 좋은 곳.',
+    visited: '',
+    url: 'https://map.naver.com/p/entry/place/1897672947',
+    blogUrl: 'https://blog.naver.com/snslive/224283495904',
+  },
+  {
+    id: 43,
+    type: 'food',
+    name: '산들엄니밥상',
+    province: '전북특별자치도',
+    city: '진안군',
+    district: '상전면',
+    address: '전북특별자치도 진안군 상전면 금지2길 4-4',
+    tags: ['한식', '들깨삼계탕', '토종닭', '닭볶음탕', '보양식', '진안맛집'],
+    rating: 0,
+    desc: '배넘실마을의 한적한 풍경 속에서 토종닭 들깨삼계탕과 들깨닭볶음탕을 맛볼 수 있는 진안의 예약형 보양식 맛집.',
+    contact: '0507-1430-1566',
+    signature: '토종닭 들깨삼계탕, 토종닭 들깨닭볶음탕',
+    tip: '검색 자료 기준 월~토요일 11:00~15:00, 라스트오더 13:00. 메뉴 준비 시간이 필요하므로 사전 예약을 권장하며, 배넘실마을회관 앞 광장 주차 가능. 영업정보는 방문 전 재확인 권장.',
+    holiday: '매주 일요일 정기휴무(방문 전 재확인)',
+    visited: '',
+    url: 'https://map.naver.com/p/entry/place/1809305951',
+    blogUrl: 'https://m.blog.naver.com/jeonggillove/224063596099',
+    photos: [
+      { src: 'images/sandeul-eomni-bapsang-exterior.jpg', alt: '진안 산들엄니밥상 외관과 표지석' },
+      { src: 'images/sandeul-eomni-bapsang-samgyetang.jpg', alt: '산들엄니밥상 토종닭 들깨삼계탕' },
+    ],
+  },
+];
+
+// ── 내 후기 저장소 ────────────────────────────────────
+// 후기 메타데이터는 localStorage, 압축 사진은 IndexedDB에 기기 로컬로 저장한다.
+// { [id]: { rating: 1~5, comment: '', visited: 'YYYY-MM-DD', photoIds: [] } }
+const REVIEW_KEY = 'guide_my_reviews';
+function loadReviews() {
+  try { return JSON.parse(localStorage.getItem(REVIEW_KEY) || '{}'); } catch(e) { return {}; }
+}
+function saveReviews(data) {
+  localStorage.setItem(REVIEW_KEY, JSON.stringify(data));
+}
+
+const PHOTO_DB_NAME = 'guide_review_photos';
+const PHOTO_STORE = 'photos';
+let photoDbPromise;
+function openPhotoDb() {
+  if (!photoDbPromise) {
+    photoDbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(PHOTO_DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(PHOTO_STORE);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  return photoDbPromise;
+}
+async function putPhoto(key, dataUrl) {
+  const db = await openPhotoDb();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(PHOTO_STORE, 'readwrite').objectStore(PHOTO_STORE).put(dataUrl, key);
+    req.onsuccess = () => resolve(); req.onerror = () => reject(req.error);
+  });
+}
+async function getPhoto(key) {
+  const db = await openPhotoDb();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(PHOTO_STORE, 'readonly').objectStore(PHOTO_STORE).get(key);
+    req.onsuccess = () => resolve(req.result || ''); req.onerror = () => reject(req.error);
+  });
+}
+async function deletePhotos(keys) {
+  if (!keys || !keys.length) return;
+  const db = await openPhotoDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(PHOTO_STORE, 'readwrite');
+    keys.forEach(key => tx.objectStore(PHOTO_STORE).delete(key));
+    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+  });
+}
+
+// 공개 후보본: 인증 로직 제거
+
+// ── 지역 셀렉터 ────────────────────────────────────────
+function initSelectors() {
+  const provinces = [...new Set(PLACES.map(p => p.province))].sort();
+  const selP = document.getElementById('sel-province');
+  provinces.forEach(v => {
+    const o = document.createElement('option'); o.value = v; o.textContent = v; selP.appendChild(o);
+  });
+  initTagChips();
+}
+
+// ── 태그 칩 필터 ───────────────────────────────────────
+let selectedTags = new Set();
+let tagFrequency = {};
+const QUICK_TAGS = ['숲해설', '가보고 싶은 곳', '도시숲', '한식', '맛집'];
+let urlTagApplied = false;
+function applyUrlTagFilter() {
+  if (urlTagApplied) return;
+  urlTagApplied = true;
+  const tag = new URLSearchParams(location.search).get('tag');
+  if (tag && tagFrequency[tag]) {
+    selectedTags.add(tag);
+    syncTagButtons();
+  }
+}
+function initTagChips() {
+  // 모든 장소의 태그를 빈도순으로 정렬
+  tagFrequency = {};
+  PLACES.forEach(p => (p.tags||[]).forEach(t => { tagFrequency[t] = (tagFrequency[t]||0) + 1; }));
+  const sorted = Object.entries(tagFrequency).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0], 'ko')).map(e => e[0]);
+  const availableQuick = QUICK_TAGS.filter(tag => tagFrequency[tag]).slice(0, 5);
+  const quickArea = document.getElementById('quick-tag-chips');
+  const allArea = document.getElementById('all-tag-chips');
+  quickArea.innerHTML = '';
+  allArea.innerHTML = '';
+  availableQuick.forEach(tag => quickArea.appendChild(makeTagButton(tag)));
+  sorted.forEach(tag => allArea.appendChild(makeTagButton(tag)));
+}
+function makeTagButton(tag) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tag-chip';
+    btn.dataset.tag = tag;
+    btn.textContent = tag + ' ' + tagFrequency[tag];
+    btn.onclick = () => toggleTag(tag);
+    return btn;
+}
+function syncTagButtons() {
+  document.querySelectorAll('.tag-chip[data-tag]').forEach(btn => {
+    btn.classList.toggle('active', selectedTags.has(btn.dataset.tag));
+  });
+  const selected = [...selectedTags];
+  const box = document.getElementById('selected-filter');
+  box.classList.toggle('show', selected.length > 0);
+  document.getElementById('selected-filter-text').textContent = selected.length ? '선택: ' + selected.join(' + ') : '';
+}
+function toggleTag(tag) {
+  if (selectedTags.has(tag)) selectedTags.delete(tag);
+  else selectedTags.add(tag);
+  syncTagButtons();
+  document.getElementById('tag-all-panel').classList.remove('open');
+  document.getElementById('tag-more-btn').textContent = '더보기 ▾';
+  render();
+  requestAnimationFrame(() => document.getElementById('cards-area').scrollIntoView({behavior:'smooth', block:'start'}));
+}
+function clearTags() {
+  selectedTags.clear();
+  syncTagButtons();
+  render();
+}
+function toggleAllTags() {
+  const panel = document.getElementById('tag-all-panel');
+  const isOpen = panel.classList.toggle('open');
+  document.getElementById('tag-more-btn').textContent = isOpen ? '접기 ▴' : '더보기 ▾';
+  if (isOpen) document.getElementById('tag-search').focus();
+}
+function filterAllTags() {
+  const q = document.getElementById('tag-search').value.trim().toLowerCase();
+  document.querySelectorAll('#all-tag-chips .tag-chip').forEach(btn => {
+    btn.style.display = !q || btn.dataset.tag.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+function onProvinceChange() {
+  const pv = document.getElementById('sel-province').value;
+  const cities = [...new Set(PLACES.filter(p => !pv || p.province === pv).map(p => p.city))].sort();
+  const selC = document.getElementById('sel-city');
+  selC.innerHTML = '<option value="">전체 시/군/구</option>';
+  cities.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; selC.appendChild(o); });
+  render();
+}
+
+// ── 필터 ───────────────────────────────────────────────
+let currentType = 'all';
+function setType(t, btn) {
+  currentType = t;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+// ── 렌더 ───────────────────────────────────────────────
+function render() {
+  const q  = document.getElementById('q').value.trim().toLowerCase();
+  const pv = document.getElementById('sel-province').value;
+  const cy = document.getElementById('sel-city').value;
+
+  const onlyVisited = document.getElementById('only-visited').checked;
+  const reviews = loadReviews();
+  const sortBy = document.getElementById('sort-sel').value;
+
+  // 방문완료 토글 라벨 강조
+  document.getElementById('visited-lbl').classList.toggle('on', onlyVisited);
+
+  let list = PLACES.filter(p => {
+    if (currentType !== 'all' && p.type !== currentType) return false;
+    if (pv && p.province !== pv) return false;
+    if (cy && p.city !== cy) return false;
+    if (selectedTags.size > 0) {
+      const ptags = new Set(p.tags||[]);
+      if (![...selectedTags].every(t => ptags.has(t))) return false;
+    }
+    if (onlyVisited && !reviews[p.id]) return false;
+    if (q) {
+      const hay = [p.name, p.province, p.city, p.district, p.address, p.desc, p.contact||'', p.signature||'', p.tip||'', p.holiday||'', ...(p.tags||[])].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  // 정렬
+  if (sortBy === 'rating-desc') list.sort((a,b) => (b.rating||0) - (a.rating||0));
+  else if (sortBy === 'rating-asc') list.sort((a,b) => (a.rating||0) - (b.rating||0));
+  else if (sortBy === 'name-asc') list.sort((a,b) => a.name.localeCompare(b.name, 'ko'));
+
+  document.getElementById('result-info').textContent = list.length + '건';
+  const area = document.getElementById('cards-area');
+
+  if (!list.length) {
+    area.innerHTML = '<div class="empty-state"><div class="e-icon">🔍</div><p>등록된 장소가 없습니다.<br>검색어나 필터를 변경해 보세요.</p></div>';
+    return;
+  }
+
+  // 도/시 단위 그룹화
+  const grouped = {};
+  list.forEach(p => {
+    const gk = pv ? p.city : p.province;
+    if (!grouped[gk]) grouped[gk] = [];
+    grouped[gk].push(p);
+  });
+
+  let html = '';
+  Object.keys(grouped).sort().forEach(gk => {
+    html += '<div class="region-header">📍 ' + gk + '</div>';
+    html += '<div class="cards-grid">';
+    grouped[gk].forEach(p => { html += cardHTML(p); });
+    html += '</div>';
+  });
+  area.innerHTML = html;
+  hydrateReviewPhotos();
+}
+
+// ── 별표 문자열 생성 ───────────────────────────────────
+function starsStr(n) {
+  const full = Math.floor(n);
+  const half = n % 1 >= 0.5 ? '½' : '';
+  return '★'.repeat(full) + half;
+}
+
+// ── 카드 HTML ──────────────────────────────────────────
+function cardHTML(p) {
+  const reviews = loadReviews();
+  const myRev   = reviews[p.id];
+  const icon     = p.type === 'food' ? '🍽️' : '📸';
+  const typeCls  = p.type === 'food' ? 'tag-food' : 'tag-spot';
+  const typeLabel= p.type === 'food' ? '맛집' : '멋집';
+  const tags     = (p.tags||[]).map(t => '<span class="tag tag-general">'+t+'</span>').join('');
+  const addr     = (p.address && p.type !== 'food') ? '<div class="card-addr">📍 ' + p.address + '</div>' : '';
+  const photos   = (p.photos||[]).length
+    ? '<div class="card-photos">' + p.photos.map(photo => '<img src="' + photo.src + '" alt="' + escHtml(photo.alt||p.name) + '" loading="lazy">').join('') + '</div>'
+    : '';
+  const baseRating = p.rating
+    ? '<div class="card-base-rating"><span class="star-disp">' + starsStr(p.rating) + '</span><span class="rating-num">' + p.rating + '</span></div>'
+    : '';
+  // 맛집 전용 정보 블록
+  let foodInfoHTML = '';
+  if (p.type === 'food') {
+    const rows = [];
+    if (p.address)   rows.push(['📍 주소', escHtml(p.address)]);
+    if (p.contact)   rows.push(['📞 연락처', escHtml(p.contact)]);
+    if (p.signature) rows.push(['🍴 시그니쳐', escHtml(p.signature)]);
+    if (p.tip)       rows.push(['💡 이용팁', escHtml(p.tip)]);
+    if (p.holiday)   rows.push(['📅 정기휴무', escHtml(p.holiday)]);
+    if (rows.length) {
+      foodInfoHTML = '<div class="food-info">' +
+        rows.map(([l,v]) => '<div class="food-info-row"><span class="food-info-label">'+l+'</span><span class="food-info-value">'+v+'</span></div>').join('') +
+        '</div>';
+    }
+  }
+
+  const metaItems = [];
+  if (p.visited) metaItems.push('<span class="card-visited">방문 ' + p.visited + '</span>');
+  if (p.url)     metaItems.push('<a class="card-link" href="' + p.url + '" target="_blank" rel="noopener noreferrer">🔗 장소정보</a>');
+  if (p.blogUrl) {
+    metaItems.push('<a class="card-link" href="' + p.blogUrl + '" target="_blank" rel="noopener noreferrer">📝 블로그</a>');
+    metaItems.push('<button class="card-share" type="button" onclick="shareBlog(event,' + p.id + ')">↗ 공유</button>');
+  }
+  const meta = metaItems.length ? '<div class="card-meta">' + metaItems.join('') + '</div>' : '';
+
+  // 내 후기 섹션
+  let reviewSection = '';
+  if (myRev) {
+    reviewSection = `
+    <hr class="review-divider">
+    <div class="my-review-box" id="rev-display-${p.id}">
+      <div class="my-review-header">
+        <span class="my-review-label">✏️ 내 후기</span>
+        <div class="my-review-actions">
+          <button class="btn-edit-review" onclick="openForm(${p.id})">수정</button>
+          <button class="btn-del-review" onclick="deleteReview(${p.id})">삭제</button>
+        </div>
+      </div>
+      <div>
+        <span class="my-review-stars">${starsStr(myRev.rating)}</span>
+        <span class="my-review-score">${myRev.rating}점</span>
+      </div>
+      ${myRev.comment ? '<div class="my-review-comment">' + escHtml(myRev.comment) + '</div>' : ''}
+      ${myRev.visited ? '<div class="my-review-date">📅 방문 ' + myRev.visited + '</div>' : ''}
+      ${(myRev.photoIds || []).length ? '<div class="my-review-photos" data-photo-ids="' + myRev.photoIds.join('|') + '"></div>' : ''}
+    </div>
+    <div class="review-form" id="rev-form-${p.id}" style="display:none;">
+      ${reviewFormHTML(p.id, myRev)}
+    </div>`;
+  } else {
+    reviewSection = `
+    <hr class="review-divider">
+    <button class="review-add-btn" id="rev-add-btn-${p.id}" onclick="openForm(${p.id})">✏️ 내 후기 남기기</button>
+    <div class="review-form" id="rev-form-${p.id}" style="display:none;">
+      ${reviewFormHTML(p.id, null)}
+    </div>`;
+  }
+
+  return `
+  <div class="place-card">
+    <div class="card-head">
+      <div class="card-type-icon">${icon}</div>
+      <div>
+        <div class="card-name">${escHtml(p.name)}</div>
+        <div class="card-region">${escHtml(p.province)} · ${escHtml(p.city)}${p.district ? ' ' + escHtml(p.district) : ''}</div>
+      </div>
+    </div>
+    <div class="card-tags"><span class="tag ${typeCls}">${typeLabel}</span>${tags}</div>
+    ${photos}
+    ${p.desc ? '<div class="card-desc">' + escHtml(p.desc) + '</div>' : ''}
+    ${addr}
+    ${foodInfoHTML}
+    ${baseRating}
+    ${meta}
+    ${reviewSection}
+  </div>`;
+}
+
+async function shareBlog(event, id) {
+  event.preventDefault();
+  const p = PLACES.find(place => place.id === id);
+  if (!p || !p.blogUrl) return;
+  const shareData = { title: p.name + ' 블로그 포스팅', text: p.name + ' 맛집·멋집 블로그 포스팅', url: p.blogUrl };
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+      return;
+    }
+    await navigator.clipboard.writeText(p.blogUrl);
+    alert('블로그 URL을 복사했습니다.');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    prompt('블로그 URL을 복사해 공유하세요.', p.blogUrl);
+  }
+}
+
+// ── 후기 폼 HTML ───────────────────────────────────────
+function reviewFormHTML(id, existing) {
+  const r = existing ? existing.rating : 0;
+  const c = existing ? (existing.comment || '') : '';
+  const v = existing ? (existing.visited || '') : '';
+  const photoCount = existing && existing.photoIds ? existing.photoIds.length : 0;
+  const stars = [1,2,3,4,5].map(i =>
+    '<span id="rs-'+id+'-'+i+'" data-v="'+i+'" class="'+(i<=r?'on':'')+'" onclick="pickStar('+id+','+i+')" onmouseover="hoverStar('+id+','+i+')" onmouseout="unhoverStar('+id+')">★</span>'
+  ).join('');
+  return `
+    <div class="review-form-title">✏️ 내 후기</div>
+    <div class="star-picker" id="sp-${id}">
+      ${stars}
+      <span class="star-val-label" id="sv-${id}">${r ? r+'점' : '별점 선택'}</span>
+    </div>
+    <textarea class="review-comment-input" id="rc-${id}" placeholder="한줄 후기 (선택)">${escHtml(c)}</textarea>
+    <div class="review-photo-field">
+      <label class="review-photo-label" for="rp-${id}">📷 후기 사진 선택 (최대 3장)</label>
+      <input class="review-photo-input" id="rp-${id}" type="file" accept="image/*" multiple onchange="previewReviewPhotos(${id}, this.files)">
+      <div class="review-photo-preview" id="rpp-${id}"></div>
+      <div class="review-photo-status" id="rps-${id}">${photoCount ? '기존 사진 ' + photoCount + '장 · 새 사진을 선택하면 교체됩니다.' : ''}</div>
+      ${photoCount ? '<label class="review-photo-remove"><input type="checkbox" id="rpr-'+id+'"> 기존 사진 모두 삭제</label>' : ''}
+      <div class="review-photo-note">사진은 최대 1600px로 압축되어 이 기기의 브라우저에만 저장됩니다. 다른 기기에는 자동 동기화되지 않습니다.</div>
+    </div>
+    <div class="review-date-row">
+      <label>방문일</label>
+      <input type="date" class="review-date-input" id="rd-${id}" value="${v}">
+    </div>
+    <div class="review-btns">
+      <button class="btn-save" onclick="submitReview(${id})">저장</button>
+      <button class="btn-cancel" onclick="closeForm(${id})">취소</button>
+    </div>`;
+}
+
+// ── 별점 인터랙션 ──────────────────────────────────────
+let pickedStars = {};
+let pendingPhotos = {};
+function pickStar(id, val) {
+  pickedStars[id] = val;
+  for (let i=1; i<=5; i++) {
+    const el = document.getElementById('rs-'+id+'-'+i);
+    if (el) el.className = i <= val ? 'on' : '';
+  }
+  const sv = document.getElementById('sv-'+id);
+  if (sv) sv.textContent = val + '점';
+}
+function hoverStar(id, val) {
+  for (let i=1; i<=5; i++) {
+    const el = document.getElementById('rs-'+id+'-'+i);
+    if (el) el.style.color = i <= val ? '#f5a623' : '#ddd';
+  }
+}
+function unhoverStar(id) {
+  const cur = pickedStars[id] || 0;
+  for (let i=1; i<=5; i++) {
+    const el = document.getElementById('rs-'+id+'-'+i);
+    if (el) el.style.color = '';
+  }
+}
+
+function compressReviewPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('파일을 읽을 수 없습니다.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('지원하지 않는 이미지 형식입니다.'));
+      img.onload = () => {
+        const maxSide = 1600;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function previewReviewPhotos(id, fileList) {
+  const files = Array.from(fileList || []).slice(0, 3);
+  if ((fileList || []).length > 3) alert('후기 사진은 최대 3장까지 등록할 수 있습니다.');
+  const preview = document.getElementById('rpp-' + id);
+  const status = document.getElementById('rps-' + id);
+  if (status) status.textContent = files.length ? '사진을 압축하는 중…' : '';
+  try {
+    pendingPhotos[id] = await Promise.all(files.map(compressReviewPhoto));
+    if (preview) preview.innerHTML = pendingPhotos[id].map(src => '<img src="'+src+'" alt="선택한 후기 사진 미리보기">').join('');
+    if (status) status.textContent = pendingPhotos[id].length + '장 선택됨 · 저장하면 기존 사진을 교체합니다.';
+  } catch (e) {
+    pendingPhotos[id] = [];
+    if (preview) preview.innerHTML = '';
+    if (status) status.textContent = '';
+    alert(e.message || '사진을 처리하지 못했습니다.');
+  }
+}
+async function hydrateReviewPhotos() {
+  const galleries = Array.from(document.querySelectorAll('[data-photo-ids]'));
+  await Promise.all(galleries.map(async el => {
+    const ids = (el.dataset.photoIds || '').split('|').filter(Boolean);
+    const sources = await Promise.all(ids.map(id => getPhoto(id).catch(() => '')));
+    el.innerHTML = sources.filter(Boolean).map(src => '<img src="'+src+'" alt="후기 사진" loading="lazy">').join('');
+  }));
+}
+
+// ── 폼 열기/닫기 ───────────────────────────────────────
+function openForm(id) {
+  const reviews = loadReviews();
+  pickedStars[id] = reviews[id] ? reviews[id].rating : 0;
+  pendingPhotos[id] = [];
+
+  const addBtn = document.getElementById('rev-add-btn-'+id);
+  if (addBtn) addBtn.style.display = 'none';
+  const disp = document.getElementById('rev-display-'+id);
+  if (disp) disp.style.display = 'none';
+  const form = document.getElementById('rev-form-'+id);
+  if (form) form.style.display = 'flex';
+}
+function closeForm(id) {
+  const reviews = loadReviews();
+  const addBtn = document.getElementById('rev-add-btn-'+id);
+  if (addBtn) addBtn.style.display = reviews[id] ? 'none' : 'block';
+  const disp = document.getElementById('rev-display-'+id);
+  if (disp) disp.style.display = reviews[id] ? 'flex' : 'none';
+  const form = document.getElementById('rev-form-'+id);
+  if (form) form.style.display = 'none';
+}
+async function submitReview(id) {
+  const rating  = pickedStars[id] || 0;
+  if (!rating) { alert('별점을 선택해주세요.'); return; }
+  const comment = (document.getElementById('rc-'+id) || {}).value || '';
+  const visited = (document.getElementById('rd-'+id) || {}).value || '';
+  const reviews = loadReviews();
+  const previousIds = reviews[id] && reviews[id].photoIds ? reviews[id].photoIds : [];
+  const removeExisting = !!((document.getElementById('rpr-'+id) || {}).checked);
+  let photoIds = previousIds.slice();
+  try {
+    if ((pendingPhotos[id] || []).length) {
+      await deletePhotos(previousIds);
+      photoIds = [];
+      for (let i = 0; i < pendingPhotos[id].length; i++) {
+        const key = id + '-' + Date.now() + '-' + i;
+        await putPhoto(key, pendingPhotos[id][i]);
+        photoIds.push(key);
+      }
+    } else if (removeExisting) {
+      await deletePhotos(previousIds);
+      photoIds = [];
+    }
+  } catch (e) {
+    alert('사진 저장에 실패했습니다. 브라우저 저장 공간을 확인해주세요.');
+    return;
+  }
+  reviews[id] = { rating, comment, visited, photoIds };
+  saveReviews(reviews);
+  pendingPhotos[id] = [];
+  render();
+}
+async function deleteReview(id) {
+  if (!confirm('내 후기를 삭제할까요?')) return;
+  const reviews = loadReviews();
+  const photoIds = reviews[id] && reviews[id].photoIds ? reviews[id].photoIds : [];
+  await deletePhotos(photoIds).catch(() => {});
+  delete reviews[id];
+  saveReviews(reviews);
+  render();
+}
+
+// ── 유틸 ───────────────────────────────────────────────
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── 초기화 ─────────────────────────────────────────────
+initSelectors();
+applyUrlTagFilter();
+render();
+</script>
+</body>
+</html>
